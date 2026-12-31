@@ -1,0 +1,5 @@
+# Saved Goop state and per-build SSH details must never be committed
+goop-state/
+.session/
+**/key
+*.pem

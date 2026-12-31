@@ -9,7 +9,10 @@ workflows:
           sw_vers
           sysctl -n hw.memsize | awk '{print $1/1073741824 " GB RAM"}'
           df -h /
+          echo "SIP:"; csrutil status || true
+          sudo -n true 2>/dev/null && echo "passwordless sudo: yes" || echo "passwordless sudo: no"
       - name: Keep the Mac awake for VNC
         script: |
-          echo "Connect via VNC now. Session stays up ~115 minutes."
-          sleep 6900
+          echo "Connect via VNC now. Session stays up until the 120 minute limit or until cancelled."
+          caffeinate -dims &
+          while true; do sleep 60; done
