@@ -1,0 +1,15 @@
+workflows:
+  mac-session:
+    name: Mac session (VNC)
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    scripts:
+      - name: Machine info
+        script: |
+          sw_vers
+          sysctl -n hw.memsize | awk '{print $1/1073741824 " GB RAM"}'
+          df -h /
+      - name: Keep the Mac awake for VNC
+        script: |
+          echo "Connect via VNC now. Session stays up ~115 minutes."
+          sleep 6900
