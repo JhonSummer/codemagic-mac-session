@@ -15,7 +15,7 @@ def walk(o,p=""):
         for i,v in enumerate(o): walk(v,p+f"[{i}]")
     elif isinstance(o,str):
         sys.stderr.write(f"field {p}: len={len(o)} prefix={o[:4]}...\n")
-        if o.startswith("LLM_") and best is None: best=o
+        if (o.startswith("LLM_") or o.startswith("LLM|")) and best is None: best=o
 for f in glob.glob(os.path.join(sys.argv[1],"**","*.json"),recursive=True):
     sys.stderr.write(f"file {f}\n")
     try: walk(json.load(open(f)))
@@ -23,8 +23,10 @@ for f in glob.glob(os.path.join(sys.argv[1],"**","*.json"),recursive=True):
 print(best or "")
 PY
 )
-if [ -z "$KEY" ]; then echo "!! no LLM_ key found in muse auth files (see field list above). Stopping."; exit 1; fi
-echo "== found LLM_ key (len ${#KEY})"
+if [ -z "$KEY" ]; then echo "!! no LLM key found in muse auth files (see field list above). Stopping."; exit 1; fi
+echo "== found LLM key (len ${#KEY})"
+TOK=$(python3 -c "import json,os;d=json.load(open(os.path.expanduser('~/.config/muse/auth.json')));print(d['providers']['meta'].get('access_token',''))")
+echo "== direct API test with oauth access_token (muse-spark-1.3)"; curl -s -m 60 https://api.meta.ai/v1/chat/completions -H "Authorization: Bearer $TOK" -H 'Content-Type: application/json' -d '{"model":"muse-spark-1.3","messages":[{"role":"user","content":"say hi in 3 words"}],"max_tokens":20}' | head -c 400; echo
 for m in muse-spark-1.3-contributor muse-spark-1.3; do
   echo "== direct API test $m"
   curl -s -m 60 https://api.meta.ai/v1/chat/completions -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
